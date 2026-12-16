@@ -159,5 +159,14 @@ async def api_get_job(job_id: str):
     return job
 
 
-# Mount Streamable HTTP MCP server at /mcp
+# Mount Streamable HTTP MCP server at /mcp and rewrite /mcp -> /mcp/ to avoid 307 redirects
 app.mount("/mcp", create_mcp_asgi_app())
+
+
+@app.middleware("http")
+async def normalize_mcp_path(request: Request, call_next):
+    if request.scope.get("path") == "/mcp":
+        request.scope["path"] = "/mcp/"
+        if "raw_path" in request.scope:
+            request.scope["raw_path"] = b"/mcp/"
+    return await call_next(request)

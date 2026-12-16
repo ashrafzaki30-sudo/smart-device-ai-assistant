@@ -1,3 +1,13 @@
+---
+title: Smart Device Maintenance & Video Translator
+emoji: 🔧
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 8000
+pinned: false
+---
+
 # Smart Device Maintenance & Video Translator
 
 AI-powered **FastAPI** backend and **Remote MCP Server (Streamable HTTP)** built for the **Meta Muse Connector Platform** (`platform.muse.ai`).

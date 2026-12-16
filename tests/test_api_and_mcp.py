@@ -146,6 +146,18 @@ def test_mcp_streamable_http_initialize_and_list_tools(client, monkeypatch):
             "clientInfo": {"name": "muse-test-client", "version": "1.0.0"},
         },
     }
+    r_no_slash = client.post(
+        "/mcp",
+        headers={
+            "Accept": "application/json, text/event-stream",
+            "Content-Type": "application/json",
+        },
+        json=init_payload,
+        follow_redirects=False,
+    )
+    assert r_no_slash.status_code == 200
+    assert "Smart Device Maintenance & Video Translator" in r_no_slash.text
+
     r = client.post(
         "/mcp/",
         headers={

@@ -9,20 +9,30 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
+def _env_int(name: str, default: int) -> int:
+    raw = os.getenv(name, "").strip()
+    return int(raw) if raw else default
+
+
+def _env_float(name: str, default: float) -> float:
+    raw = os.getenv(name, "").strip()
+    return float(raw) if raw else default
+
+
 @dataclass
 class Settings:
     """Runtime settings for Smart Device AI Assistant."""
 
-    app_name: str = os.getenv("APP_NAME", "Smart Device Maintenance & Video Translator")
-    app_version: str = os.getenv("APP_VERSION", "2.0.0")
-    public_base_url: str = os.getenv("PUBLIC_BASE_URL", "").rstrip("/")
+    app_name: str = os.getenv("APP_NAME", "").strip() or "Smart Device Maintenance & Video Translator"
+    app_version: str = os.getenv("APP_VERSION", "").strip() or "2.0.0"
+    public_base_url: str = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
 
     # Optional Bearer token protecting /mcp and /api/* endpoints.
     # If empty, auth is disabled (only recommended for local dev).
     api_auth_token: str = os.getenv("API_AUTH_TOKEN", "").strip()
 
     # LLM configuration (OpenAI-compatible or Gemini)
-    llm_provider: str = os.getenv("LLM_PROVIDER", "openai_compatible").strip().lower()
+    llm_provider: str = os.getenv("LLM_PROVIDER", "").strip().lower() or "openai_compatible"
     llm_api_key: str = (
         os.getenv("LLM_API_KEY")
         or os.getenv("OPENAI_API_KEY")
@@ -43,9 +53,9 @@ class Settings:
     stt_base_url: str = os.getenv("STT_BASE_URL", "").strip().rstrip("/")
     stt_model: str = os.getenv("STT_MODEL", "").strip()
 
-    max_media_mb: int = int(os.getenv("MAX_MEDIA_MB", "25"))
-    request_timeout_seconds: float = float(os.getenv("REQUEST_TIMEOUT_SECONDS", "60"))
-    max_jobs_retained: int = int(os.getenv("MAX_JOBS_RETAINED", "100"))
+    max_media_mb: int = _env_int("MAX_MEDIA_MB", 25)
+    request_timeout_seconds: float = _env_float("REQUEST_TIMEOUT_SECONDS", 60.0)
+    max_jobs_retained: int = _env_int("MAX_JOBS_RETAINED", 100)
 
     def resolved_llm_base_url(self) -> str:
         if self.llm_base_url:
